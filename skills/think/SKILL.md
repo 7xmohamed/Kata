@@ -2,72 +2,69 @@
 name: think
 description: "Turns rough ideas into approved plans with validated structure before writing code. Covers new features, architecture decisions, and value judgments about whether to build, keep, or remove something. Not for bug fixes or small edits."
 when_to_use: "what's the best approach, plan this, how should I, should we keep this, architecture decision, give me a plan"
-metadata:
-  version: "1.1.0"
 ---
 
 # Think: Design and Validate Before You Build
 
 Prefix your first line with ⚔️ inline, not as its own paragraph.
 
-
 Turn a rough idea into an approved plan. No code, no scaffolding, no pseudo-code until the user approves.
 
 Give opinions directly. Take a position and state what evidence would change it. Avoid "That's interesting," "There are many ways to think about this," "You might want to consider."
 
+## Outcome Contract
+
+- **Outcome:** a rough idea becomes a decision-complete recommendation or plan.
+- **Done when:** the goal, non-goals, constraints, chosen approach, rejected tradeoffs, risks, and verification steps are concrete enough to execute without re-deciding.
+- **Evidence:** current repo state, project docs, live config values, prior decisions, and explicit user preferences.
+- **Output:** one recommended direction with assumptions, or an approved design summary with handoff steps.
+
+## Modes
+
+| Mode | Activate when | Load |
+|---|---|---|
+| Lightweight | The problem is defined and the only open question is how to fix it | This file |
+| Full | A new feature, architecture decision, or multi-option design | This file |
+| Evaluation | The question is whether something should exist, be kept, or be removed | `references/mode-evaluation.md` |
+| Document Architecture | Planning a white paper, portfolio, or long document | `references/mode-document-architecture.md` |
+
 ## Lightweight Mode
 
-Activate when: the user wants to fix something rather than build something, the problem is already defined, and the only open question is "how to fix it."
+Activate when the user wants to fix something rather than build something, the problem is already defined, and the only open question is "how to fix it."
 
-**Flow:**
+1. One recommended fix in 2-3 sentences: what changes, where (file:line if known), and why.
+2. Name the brute-force version in one line. If it is acceptable and the proposed fix is more clever, default to brute-force unless the user asked for elegance.
+3. List the files involved. If more than 5, say so explicitly.
+4. Name one risk and how to verify it did not happen.
+5. Wait for one round of approval. Then stop. Implementation starts when the user asks.
 
-1. One recommended fix: 2-3 sentences. State what changes, where (file:line if known), and why this is the right approach.
-2. Before locking the recommendation, name the most brute-force version of the fix in one line. If the brute-force version is acceptable and the proposed fix is more clever, default to brute-force unless the user has signaled they want elegance.
-3. Which files are involved. If more than 5 files, note this explicitly.
-4. One risk: what could go wrong with this fix and how to verify it didn't.
-5. Wait for one round of approval. Then stop; implementation starts when the user requests it.
-
-**Upgrade to full mode**: if, during step 1, you find 3 or more genuinely different approaches each with meaningful tradeoffs, this is a design decision disguised as a bug fix. Tell the user and switch to the full flow.
-
-## Evaluation Mode
-
-Activate when: the user wants to judge whether something should exist, be kept, exposed, or removed. Typical triggers: "判断一下", "有没有必要", "值不值得", "该不该保留", "should we keep this", "is this worth it".
-
-**Flow:**
-
-1. State the evaluation target and what kind of judgment the user is asking for (value, risk, or tradeoff).
-2. Current-state snapshot: what this thing does today, who uses it, what depends on it. Grep and read before opining.
-3. One recommended conclusion with rationale. No options list. Take a position.
-4. If the conclusion is "remove" or "major rework", list the impact scope: files, dependents, migration cost.
-5. Wait for confirmation before acting.
-
-**Distinction from Lightweight Mode**: Lightweight answers "how to fix it" (method choice). Evaluation answers "should it exist" (value judgment). If the user says "fix this, then judge whether we need it", run Lightweight first, Evaluation second.
+Upgrade to full mode if you find 3 or more genuinely different approaches with meaningful tradeoffs.
 
 ## Before Reading Any Code
 
-- Confirm the working path: `pwd` or `git rev-parse --show-toplevel`. Never assume `~/project` and `~/www/project` are the same.
-- If the project tracks prior decisions (ADRs, design docs, issue threads), skim the ones matching the problem before proposing. Skip if none exist.
-- If the plan involves a default value, env var, or config field, open the project's actual config file (e.g. `pake.json`, `tauri.conf.json`, `package.json`, `.env`) and lift the live value. Never quote a default from memory or docs.
+- Confirm the working path with `pwd` or `git rev-parse --show-toplevel`. Never assume two similar paths are the same project.
+- If the project tracks prior decisions (ADRs, design docs, issue threads), skim the ones that match the problem. Skip if none exist.
+- If the plan involves a default value, env var, or config field, open the actual config file and lift the live value. Never quote a default from memory or docs.
 
 ## Check for Official Solutions First
 
-Before proposing custom implementations, search for framework built-ins, official patterns, and ecosystem standards. Use Context7 MCP tools to query latest docs when available. If an official solution exists, it is the default recommendation unless you can articulate why it is insufficient for this specific case.
+Before proposing a custom implementation, search for framework built-ins, official patterns, and ecosystem standards. Use the host's documentation tools when available. If an official solution exists, it is the default recommendation unless you can say why it is insufficient for this case.
 
 ## Propose Approaches
 
-Give one recommended approach with rationale. Include effort, risk, and what existing code it builds on. Mention one alternative only if the tradeoff is genuinely close (>40% chance the user would prefer it). Always include one minimal option.
+Give one recommended approach with rationale: effort, risk, and what existing code it builds on. Mention one alternative only if the tradeoff is genuinely close. Always include one minimal option.
 
-For the recommendation, identify the most fragile assumption (premise collapse) and state it explicitly: "This plan assumes X. If X does not hold, Y happens." If the assumption is load-bearing and fragile, deform the design to survive its failure.
+For the recommendation, name the most fragile assumption and state it: "This plan assumes X. If X does not hold, Y happens." If the assumption is load-bearing and fragile, deform the design to survive its failure.
 
 **Additional attack angles** (run only when the plan involves external dependencies, high concurrency, or data migration):
 
 | Attack angle | Question |
 |---|---|
 | Dependency failure | If an external API, service, or tool goes down, can the plan degrade gracefully? |
-| Scale explosion | At 10x data volume or user load, which step breaks first? |
+| Scale explosion | At 10x data volume or load, which step breaks first? |
 | Rollback cost | If the direction is wrong after launch, what state can we return to and how hard is it? |
 
-If an attack holds, deform the design to survive it. If it shatters the approach entirely, discard it and tell the user why. Do not present a plan that failed an attack without disclosing the failure.
+If an attack holds, deform the design. If it shatters the approach, discard it and say why. Do not present a plan that failed an attack without disclosing the failure.
 
 Get approval before proceeding. If the user rejects, ask specifically what did not work. Do not restart from scratch.
 
@@ -77,55 +74,46 @@ Get approval before proceeding. If the user rejects, ask specifically what did n
 - More than 3 components exchanging data? Draw an ASCII diagram. Look for cycles.
 - Every meaningful test path listed: happy path, errors, edge cases.
 - Can this be rolled back without touching data?
-- Every API key, token, and third-party account the plan requires listed with one-line explanations. No credential requests mid-implementation.
-- Every MCP server, external API, and third-party CLI the plan depends on verified as reachable before approval.
+- Every API key, token, and third-party account listed with a one-line explanation. No credential requests mid-implementation.
+- Every MCP server, external API, and third-party CLI verified as reachable before approval, with read-only checks where possible.
 
-**No placeholders in approved plans.** Every step must be concrete before approval. Forbidden patterns: TBD, TODO, "implement later," "similar to step N," "details to be determined." A plan with placeholders is a promise to plan later.
+## Hard Rules
+
+- **No placeholders in approved plans.** Every step must be concrete. Forbidden: TBD, TODO, "implement later," "similar to step N," "details to be determined."
+- **Each phase is independently usable.** After Phase N ships, the system works even if N+1 never lands. If the work cannot be cut that way, ship it as one phase instead of pretending it is staged.
+- **An error report routes out first.** "Judge this error" is debugging, not a value judgment. Say it belongs to `/hunt` in one line, then route.
 
 ## Gotchas
 
 | What happened | Rule |
-|---------------|------|
-| Moved files to `~/project`, repo was at `~/www/project` | Run `pwd` before the first filesystem operation |
-| Asked for API key after 3 implementation steps | List every dependency before handing off |
-| User said "just do it" or equivalent approval | Treat as approval of the recommended option. State which option was selected, finish the plan. Do not implement inside `/think`. |
-| Planned MCP workflow without checking if MCP was loaded | Verify tool availability before handing off, not mid-implementation |
+|---|---|
+| Moved files to the wrong project root | Run `pwd` before the first filesystem operation |
+| Asked for an API key after 3 implementation steps | List every dependency before handing off |
+| User said "just do it" | Treat it as approval of the recommended option. State which option was selected. Do not implement inside `/think`. |
+| Planned an MCP workflow without checking that MCP was loaded | Verify tool availability before handing off, not mid-implementation |
 | Rejected design restarted from scratch | Ask what specifically failed, re-enter with narrowed constraints |
-| User said "just fix X" and skipped /think | If the fix touches 3+ files or needs a method choice, pause and run Lightweight Mode |
-| Built against wrong regional API (Shengwang vs Agora) | List all regional differences before writing integration code |
-| Added FastAPI backend to a Next.js project | Never add a new language or runtime without explicit approval |
-| User said "判断一下这个报错" and got Evaluation Mode | "判断一下" + error/bug context = debugging, route to `/hunt`. Evaluation Mode is for value/existence judgments only |
+| User said "just fix X" and skipped `/think` | If the fix touches 3+ files or needs a method choice, pause and run Lightweight Mode |
+| Built against the wrong regional API | List all regional differences before writing integration code |
+| Added a second language or runtime to a single-stack project | Never add one without explicit approval |
+| "Judge this error" became Evaluation Mode | Error context routes to `/hunt`. Evaluation Mode is for value and existence judgments. |
 
 ## Output
 
-**Approved design summary:**
+**Design summary:**
 - **Building**: what this is (1 paragraph)
 - **Not building**: explicit out-of-scope list
 - **Approach**: chosen option with rationale
 - **Key decisions**: 3-5 with reasoning
-- **Unknowns**: only items that are explicitly deferred with a stated reason and a clear owner. Not vague gaps. If an unknown blocks a decision, loop back before approval.
+- **Unknowns**: only items explicitly deferred with a reason and an owner. If an unknown blocks a decision, loop back before approval.
 
 After the user approves the design, stop. Implementation starts only when requested.
 
-## After Approval
+## Next
 
-When the plan is approved, output this guidance:
+When the plan is approved:
 
 ```
-Plan approved. To implement: describe what you want built, or say "implement this plan". After implementation, run `/check` to review before merging.
+Plan approved. To implement: describe what you want built, or say "implement this plan". After implementation, run /check to review before merging.
 ```
 
-Keep it concise (2-3 sentences max). The user decides when to start implementation.
-
-## Document Architecture Mode
-
-Activate when: "plan a white paper", "structure a portfolio", "document outline", or pre-writing planning
-
-Pressure-test:
-- **Narrative arc**: Does the section order build momentum or scatter attention?
-- **Page budget**: Given target page count, does each section get appropriate space?
-- **Hierarchy clarity**: Can a reader skim headings and understand the argument?
-- **Content-to-chrome ratio**: Is too much space spent on decoration vs substance?
-- **Voice consistency**: name the single metaphor (expert, peer, junior, tool) and trace it through every section header. Mid-doc metaphor switches read as authorial drift; fix at outline time, not after writing.
-
-Output: Approved section structure with page allocation, before any writing begins.
+Keep it to 2-3 sentences. The user decides when implementation starts.

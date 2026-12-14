@@ -242,8 +242,7 @@ extract_signals_from_file() {
         | sub(" $"; "")
       end;
     def is_correction:
-      test("(?i)(\\bdon'\''t\\b|\\bdo not\\b|\\bplease don'\''t\\b|\\binstead\\b|\\bnext time\\b|\\bremember\\b|\\buse\\b.*\\binstead\\b|\\bnot\\b.*\\bbut\\b)")
-      or test("(不要再|请不要|不要|别再|下次|记得|改成|改为|而不是|别用|去掉|统一成)");
+      test("(?i)(\\bdon'\''t\\b|\\bdo not\\b|\\bplease don'\''t\\b|\\binstead\\b|\\bnext time\\b|\\bremember\\b|\\buse\\b.*\\binstead\\b|\\bnot\\b.*\\bbut\\b|\\bfrom now on\\b|\\bgoing forward\\b|\\bavoid\\b|\\bprefer\\b|\\brename\\b|\\bunify\\b)");
     (.type // .role // "") as $kind
     | (flatten) as $text
     | if ($text | length) == 0 then

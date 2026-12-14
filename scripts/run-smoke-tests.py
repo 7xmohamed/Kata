@@ -304,7 +304,7 @@ class TestStatuslineInstaller(unittest.TestCase):
         self.assertFalse((self.tmp_path / "brew.log").exists())
 
 
-@unittest.skipIf(not BASH_PATH, "bash is not available")
+@unittest.skipIf(not BASH_PATH or not JQ_PATH, "bash or jq is not available")
 class TestHealth(unittest.TestCase):
 
     def setUp(self) -> None:

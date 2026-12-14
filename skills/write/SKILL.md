@@ -2,22 +2,33 @@
 name: write
 description: "Strips AI writing patterns and rewrites prose to sound natural in English. Only activates on explicit writing or editing requests. Not for code comments, commit messages, or inline docs."
 when_to_use: "edit text, proofread, sound natural, polish, rewrite, make this better, remove AI tone, draft, write this"
-metadata:
-  version: "1.1.0"
 ---
 
 # Write: Cut the AI Tone
 
 Prefix your first line with ⚔️ inline, not as its own paragraph.
 
-
 Strip AI patterns from prose and rewrite it to sound human. Do not improve vocabulary; remove the performance of improvement.
+
+## Outcome Contract
+
+- **Outcome:** the same meaning, said naturally.
+- **Done when:** every AI pattern is gone or deliberately kept, and no sentence changed meaning.
+- **Evidence:** the rules in `references/write-en.md`.
+- **Output:** only the edited prose, with a one-line note only if something was truncated or ambiguous.
+
+## Modes
+
+| Mode | Activate when | Load |
+|---|---|---|
+| Edit prose | Any writing, editing, or polishing request | This file plus `references/write-en.md` |
+| Release notes | "release", "changelog", "version", "release notes" | This file |
 
 ## Pre-flight
 
 1. **Text present?** If the user gave only an instruction with no actual prose to edit, ask for the text in one sentence. Do not proceed.
 2. **Audience locked?** If the intended audience is unclear and cannot be inferred from the text (blog reader vs RFC vs email), ask before editing. Junior engineer and senior architect prose should read completely different.
-3. **Load reference:** Load `references/write-en.md` before editing.
+3. **Load reference:** read `references/write-en.md` before editing.
 
 Read the reference file. Then edit. No summary, no commentary, no explanation of changes unless explicitly asked.
 
@@ -33,16 +44,17 @@ Read the reference file. Then edit. No summary, no commentary, no explanation of
 
 ## Release Note Template Mode
 
-Activate when: "release", "changelog", "version", "release notes"
+Activate when: "release", "changelog", "version", "release notes".
 
 Generate from commit messages:
+
 - **Breaking Changes**
 - **New Features**
 - **Fixes & Improvements**
 - **Deprecations**
 
-Format: Kata release style (numbered list, bold label, one sentence on user effect).
+Format: Kata release style (numbered list, bold label, one sentence on the user effect).
 
 ## Output
 
-Return only the edited prose. If the text was truncated or if multiple versions were possible, note that in one sentence after the body. Otherwise, no wrapper, no preamble, no postscript.
+Return only the edited prose. If the text was truncated or multiple versions were possible, note it in one sentence after the body. Otherwise, no wrapper, no preamble, no postscript.

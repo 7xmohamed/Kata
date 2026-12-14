@@ -2,19 +2,49 @@
 .gemini/
 .agent/
 .qoder/
-AGENTS.md
 skills-lock.json
+
+# AGENTS.md is canonical and tracked. CLAUDE.md, CODEX.md and GEMINI.md are
+# generated copies written by scripts/build-metadata.py.
+
+# Local tooling artifacts (root only)
+/shellcheck.exe
+/shellcheck.zip
+/README.txt
+/LICENSE.txt
 
 # macOS
 .DS_Store
 
+# Windows
+Thumbs.db
+Desktop.ini
+
 # Python
 __pycache__/
 *.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+.coverage
+htmlcov/
 
 # Node
 node_modules/
 npm-debug.log*
+
+# Build output
+dist/
+build/
+
+# Test and eval output
+evals/results/
+
+# Logs, caches, and temp files
+*.log
+.cache/
+tmp/
 
 # IDE
 .idea/

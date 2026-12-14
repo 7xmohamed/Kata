@@ -2,50 +2,53 @@
 name: learn
 description: "Runs a six-phase research workflow to turn unfamiliar domains or collected sources into publish-ready output. Not for quick lookups or single-file reads."
 when_to_use: "research, deep dive, help me understand, compile sources, unfamiliar domain, synthesize into article"
-metadata:
-  version: "1.1.0"
 ---
 
 # Learn: From Raw Materials to Published Output
 
 Prefix your first line with ⚔️ inline, not as its own paragraph.
 
+Collect, organize, explain, structure. Support the user's thinking; do not replace it.
 
-Collect, organize, translate, explain, structure. Support the user's thinking; do not replace it.
+## Outcome Contract
 
-## Pre-check
+- **Outcome:** a domain understood well enough to explain, or a publish-ready draft built from sources.
+- **Done when:** every claim traces to a source, the outline is solid, and the draft reads clean from start to finish.
+- **Evidence:** primary sources, the outline-to-source map, and a full linear read.
+- **Output:** notes, an outline, or a publish-ready draft, depending on the mode.
 
-Check whether `/read` and `/write` skills are installed (look for their SKILL.md in the skills directories). Warn if missing, do not block:
-- `/read` missing -- Phase 1 fetch falls back to native `WebFetch` / `curl`; coverage on paywalled, JS-heavy, and Chinese-platform pages degrades.
-- `/write` missing -- Phase 5 AI-pattern stripping falls back to manual scan. Phases 1-4 are unaffected.
-
-## Choose Mode
-
-Ask the user to confirm the mode, using the environment's native question or approval mechanism if it has one:
+## Modes
 
 | Mode | Goal | Entry | Exit |
-|------|------|-------|------|
+|---|---|---|---|
 | **Deep Research** | Understand a domain well enough to write about it | Phase 1 | Phase 6: publish-ready draft |
 | **Quick Reference** | Build a working mental model fast, no article planned | Phase 2 | Phase 2: notes only |
 | **Write to Learn** | Already have materials, force understanding through writing | Phase 3 | Phase 6: publish-ready draft |
+| **Specification Writing** | Codify design or API rules into a durable document | Collect | Validated spec |
 
-If unsure, suggest Quick Reference.
+Ask the user to confirm the mode, using the environment's native question or approval mechanism if it has one. If unsure, suggest Quick Reference.
+
+## Pre-check
+
+Check whether `/read` and `/write` are installed (look for their SKILL.md in the skills directories). Warn if missing, do not block:
+- `/read` missing: Phase 1 fetch falls back to the host's native fetch; coverage on paywalled, JS-heavy, and login-gated pages degrades.
+- `/write` missing: Phase 5 AI-pattern stripping falls back to a manual scan. Phases 1-4 are unaffected.
 
 ## Phase 1: Collect
 
-Gather primary sources only: papers that introduced key ideas, official lab/product blogs, posts from builders, canonical "build it from scratch" repositories. Not summaries. Not explainers.
+Gather primary sources only: papers that introduced key ideas, official lab or product blogs, posts from builders, canonical "build it from scratch" repositories. Not summaries. Not explainers.
 
-Three ordered steps per source -- no shortcuts, no merging:
+Three ordered steps per source, no shortcuts and no merging:
 
-1. **Discover** -- use an installed search plugin (e.g., PipeLLM) to map the landscape, then deep-search the 2-3 most promising sub-topics. No plugin: use the environment's native web search. Output is a URL list; do not fetch content here.
-2. **Fetch** -- every URL goes through `/read`. `/read` already owns the proxy cascade, paywall detection, and platform routing (WeChat, Feishu, PDF, GitHub). `WebFetch` and raw `curl` silently fail on JS-heavy or paywalled sites and skip all of that. If `/read` is missing (Pre-check warned), fall back to native fetch and accept reduced coverage.
-3. **File** -- `/read` saves to `~/Downloads/{title}.md`. Move each file into a sub-topic directory under the research project after the fetch returns. Move, don't refetch.
+1. **Discover**: use an installed search plugin if one exists to map the landscape, then deep-search the 2-3 most promising sub-topics. Without a plugin, use the host's native web search. Output is a URL list; do not fetch content here.
+2. **Fetch**: every URL goes through `/read`. `/read` owns the proxy cascade, paywall detection, and platform routing. Native fetch and raw `curl` silently fail on JS-heavy or paywalled sites and skip all of that. If `/read` is missing (the pre-check warned), fall back to native fetch and accept reduced coverage.
+3. **File**: `/read` saves to `~/Downloads/{title}.md`. Move each file into a sub-topic directory under the research project after the fetch returns. Move, do not refetch.
 
 Target: 5-10 sources for a blog post, 15-20 for a deep technical survey.
 
 ## Phase 2: Digest
 
-Work through the materials. For each piece: read it fully, keep what is good, cut what is not. At the end of this phase, cut roughly half of what was collected.
+Work through the materials. For each piece: read it fully, keep what is good, cut what is not. By the end of this phase, cut roughly half of what was collected.
 
 For key claims, ask before including in the outline:
 - Does this idea appear in at least two different contexts from the same source?
@@ -93,24 +96,24 @@ When it reads clean from start to finish, the draft is ready for the user to pub
 
 **After the user confirms the article is ready to publish, stop.** Do not upload, post, distribute, or perform any publish action unless explicitly asked.
 
+## Specification Writing Mode
+
+Activate when: "codify design rules", "write a spec", "document patterns", or synthesizing a design system.
+
+Workflow:
+1. **Collect**: gather all references (existing docs, code, screenshots).
+2. **Extract patterns**: identify recurring decisions (spacing scale, color palette, typography rules).
+3. **Codify**: write explicit rules with examples and anti-patterns.
+4. **Validate**: check that the spec covers all observed cases.
+
+Output: a structured specification document (for example `design.md`, `API.md`, `style-guide.md`).
+
 ## Gotchas
 
 | What happened | Rule |
 |---------------|------|
 | Collected 30 secondary explainers instead of primary sources | Phase 1 targets papers, official blogs, and repos by builders. Summaries are not sources. |
-| Used `WebFetch` or `curl` on URLs while `/read` was installed | Phase 1 fetch is not optional. `/read` owns the proxy cascade, paywall detection, and platform routing. Bypassing it silently loses coverage on paywalled, JS-heavy, or Chinese-platform pages. |
+| Used native fetch or `curl` while `/read` was installed | Phase 1 fetch is not optional. `/read` owns the proxy cascade, paywall detection, and platform routing. |
 | Treated a convincing explainer as ground truth | Ask: does this appear in at least two different contexts from the same source? |
 | Phase 2 wrote summaries instead of teaching the concept | Digest means building the mental model. Summarizing is not digesting. |
-| AI offered to upload the article to a blog or social platform after the user said it was ready | Stop at confirmation. Publishing is the user's action, not yours. |
-
-## Specification Writing Mode
-
-Activate when: "codify design rules", "write a spec", "document patterns", or synthesizing design system
-
-Workflow:
-1. **Collect**: Gather all references (existing docs, code, screenshots)
-2. **Extract patterns**: Identify recurring decisions (spacing scale, color palette, typography rules)
-3. **Codify**: Write explicit rules with examples and anti-patterns
-4. **Validate**: Check that the spec covers all observed cases
-
-Output: Structured specification document (e.g., design.md, API.md, style-guide.md)
+| Offered to upload the article after the user said it was ready | Stop at confirmation. Publishing is the user's action, not yours. |
